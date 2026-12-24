@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist), 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), 'Unbounded', ui-sans-serif, sans-serif;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-flicker: flicker 6s linear infinite;
+  --animate-seat-in: seat-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+}
+
+:root {
+  color-scheme: dark;
+  --background: oklch(0.12 0.02 300);
+  --foreground: oklch(0.96 0.01 300);
+  --card: oklch(0.17 0.035 300);
+  --card-foreground: oklch(0.96 0.01 300);
+  --popover: oklch(0.17 0.035 300);
+  --popover-foreground: oklch(0.96 0.01 300);
+  --primary: oklch(0.66 0.27 303);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.22 0.045 300);
+  --secondary-foreground: oklch(0.96 0.01 300);
+  --muted: oklch(0.22 0.045 300);
+  --muted-foreground: oklch(0.7 0.03 300);
+  --accent: oklch(0.74 0.24 340);
+  --accent-foreground: oklch(0.12 0.02 300);
+  --destructive: oklch(0.65 0.23 22);
+  --border: oklch(0.3 0.06 300);
+  --input: oklch(0.3 0.06 300);
+  --ring: oklch(0.66 0.27 303);
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@utility neon-text {
+  text-shadow:
+    0 0 12px color-mix(in oklch, var(--primary) 70%, transparent),
+    0 0 36px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+@utility neon-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--primary) 60%, transparent),
+    0 0 24px -4px color-mix(in oklch, var(--primary) 70%, transparent);
+}
+
+@utility arena-grid {
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--primary) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--primary) 9%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes seat-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% {
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
