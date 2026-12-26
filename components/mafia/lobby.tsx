@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, LogOut, Play } from 'lucide-react'
 import { ArenaButton, ArenaLink } from './arena-button'
 import { EmptySeat, PlayerCard } from './player-card'
 import { RoomCode } from './room-code'
-import { MOCK_PLAYERS } from '@/lib/mock-players'
 import { MAX_PLAYERS, MIN_PLAYERS, revealHref, type Player } from '@/lib/room'
 import { cn } from '@/lib/utils'
 
@@ -18,14 +17,16 @@ type LobbyProps = {
 
 const SELF_ID = 'self'
 
-function buildInitialRoster(username: string, isHost: boolean): Player[] {
-  const self: Player = { id: SELF_ID, name: username, isHost, isReady: isHost }
-  const others = MOCK_PLAYERS.map((p, i) => ({ ...p, isHost: !isHost && i === 0 }))
-  return isHost ? [self, ...others] : [others[0], self, ...others.slice(1)]
-}
 
 export function Lobby({ code, username, isHost }: LobbyProps) {
-  const [players, setPlayers] = useState(() => buildInitialRoster(username, isHost).slice(0, MAX_PLAYERS))
+ const [players, setPlayers] = useState<Player[]>([
+  {
+    id: SELF_ID,
+    name: username,
+    isHost,
+    isReady: isHost
+  }
+])
   const [isStarting, setIsStarting] = useState(false)
   const router = useRouter()
 
@@ -34,26 +35,7 @@ export function Lobby({ code, username, isHost }: LobbyProps) {
   const allReady = players.length >= MIN_PLAYERS && readyCount === players.length
   const canStart = isHost && allReady && !isStarting
   const emptySeats = MAX_PLAYERS - players.length
-  const nextMockToReady = players.find((p) => p.id !== SELF_ID && !p.isReady)?.id
 
-  // Simulates other players readying up until the realtime backend drives the roster.
-  useEffect(() => {
-    if (!nextMockToReady) return
-    const timer = setTimeout(() => {
-      setPlayers((prev) => prev.map((p) => (p.id === nextMockToReady ? { ...p, isReady: true } : p)))
-    }, 2500)
-    return () => clearTimeout(timer)
-  }, [nextMockToReady])
-
-  // Simulates the host starting the game once everyone, including you, is ready.
-  useEffect(() => {
-    if (isHost || !allReady) return
-    const timer = setTimeout(() => {
-      setIsStarting(true)
-      router.push(revealHref(code, username, players.length))
-    }, 2000)
-    return () => clearTimeout(timer)
-  }, [isHost, allReady, router, code, username, players.length])
 
   function toggleReady() {
     setPlayers((prev) => prev.map((p) => (p.id === SELF_ID ? { ...p, isReady: !p.isReady } : p)))
